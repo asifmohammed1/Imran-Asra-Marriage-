@@ -176,10 +176,9 @@ export const DEMO_INVITATION_DATA: InvitationData = {
     active: true,
     links: [
       '/src/assets/images/nikah_card_cover_1796379751715.jpg',
-      '/src/assets/images/couple_gallery_one_1796371364509.jpg',
-      '/src/assets/images/couple_gallery_two_1796371365181.jpg',
-      '/src/assets/images/couple_gallery_three_1796371365915.jpg',
-      '/src/assets/images/couple_gallery_four_1796371366224.jpg',
+      '/src/assets/images/islamic_nikah_two_1796380210345.jpg',
+      '/src/assets/images/islamic_nikah_three_1796380212957.jpg',
+      '/src/assets/images/islamic_nikah_four_1796380211553.jpg',
     ],
   },
   dressCode: {
