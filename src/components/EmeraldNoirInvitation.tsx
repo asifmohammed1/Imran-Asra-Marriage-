@@ -254,6 +254,9 @@ export function EmeraldNoirInvitation() {
               groomName: data.groomName,
               brideName: data.brideName,
               swapNames: data.swapNames,
+              coverImage: data.coverImage,
+              heroImage: data.welcomeImage.value,
+              eventDateText: `${dateParts.weekday} · ${dateParts.day} ${dateParts.monthYear}`,
             }}
             onStart={primeAudio}
             onComplete={handleOpen}

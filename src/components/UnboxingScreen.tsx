@@ -1,160 +1,154 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Sparkles } from 'lucide-react';
 
-type UnboxState = 'back' | 'cracked' | 'opening' | 'zooming' | 'revealed';
+type UnboxState = 'closed' | 'cracked' | 'opening' | 'zooming' | 'revealed';
 
 interface UnboxingScreenProps {
   data: {
     groomName: string;
     brideName: string;
     swapNames?: boolean;
+    coverImage?: string;
+    heroImage?: string;
+    eventDateText?: string;
   };
   onStart?: () => void;
   onComplete: () => void;
 }
 
-const EMERALD_UNBOXING_THEME = {
-  colors: {
-    bg: '#0a1a14',
-    primary: '#C5A059',
-    secondary: '#8a6d3b',
-    accent: '#ffdf91',
-    text: '#C5A059',
-    initials: '#4a0d0d',
-    overlay: 'rgba(10, 26, 20, 0.6)',
-  },
-  waxSeal: {
-    image: '/images/invitation/unbox/wax-seal/red-wax-seal.webp',
-    initialsColor: '#4a0d0d',
-  },
-};
-
 const LOADING_MESSAGES = [
   'Preparing Your Invitation...',
-  'Adding Elegant Touches...',
-  'Sealing with Love...',
+  'Adding Golden Touches...',
+  'Sealing with Blessings...',
   'Almost Ready to Celebrate...',
 ];
 
-function WaxSeal({
-  groomName,
-  brideName,
-  swapNames,
-  unboxState,
-  onClick,
-}: {
-  groomName: string;
-  brideName: string;
-  swapNames?: boolean;
-  unboxState: UnboxState;
-  onClick: () => void;
-}) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const gInitial = groomName?.charAt(0).toUpperCase() || 'J';
-  const bInitial = brideName?.charAt(0).toUpperCase() || 'E';
-  const firstInitial = swapNames ? bInitial : gInitial;
-  const secondInitial = swapNames ? gInitial : bInitial;
-
-  const isOpenOrZooming = unboxState === 'opening' || unboxState === 'zooming';
+function SealSparkleBurst() {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 24 }).map((_, idx) => {
+        const angle = (idx / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const dist = 75 + Math.random() * 95;
+        return {
+          id: idx,
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist,
+          size: 4 + Math.random() * 5,
+          delay: Math.random() * 0.12,
+        };
+      }),
+    [],
+  );
 
   return (
-    <motion.div
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-      animate={{
-        scale: unboxState === 'cracked' ? [1, 1.1, 0.8] : isOpenOrZooming ? 0 : 1,
-        rotate: unboxState === 'cracked' ? [0, -10, 10, -5, 5, 0] : 0,
-        opacity: isOpenOrZooming ? 0 : 1,
-      }}
-      whileHover={{ scale: unboxState === 'back' ? 1.05 : 1 }}
-      whileTap={{ scale: 0.9 }}
-      transition={{
-        duration: unboxState === 'cracked' ? 0.6 : 0.8,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="z-[40] cursor-pointer"
-      initial={false}
+    <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-[60]">
+      {particles.map((p) => (
+        <motion.span
+          key={p.id}
+          initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+          animate={{ x: p.x, y: p.y, scale: [0, 1.3, 0], opacity: [1, 1, 0] }}
+          transition={{ duration: 0.75, delay: p.delay, ease: [0.16, 1, 0.3, 1] }}
+          style={{ width: p.size, height: p.size }}
+          className="absolute rounded-full bg-[#ffdf91] shadow-[0_0_12px_#C5A059]"
+        />
+      ))}
+    </div>
+  );
+}
+
+function CornerFiligree({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 60 60"
+      fill="none"
+      className={className}
+      aria-hidden="true"
     >
-      <div className="relative w-40 h-40 flex items-center justify-center overflow-visible">
-        {!imgFailed ? (
-          <img
-            src={EMERALD_UNBOXING_THEME.waxSeal.image}
-            alt="Wax Seal"
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="absolute inset-0 w-full h-full object-contain drop-shadow-2xl select-none"
-            style={{
-              filter: unboxState === 'cracked' ? 'sepia(0.3) saturate(2)' : 'none',
-            }}
-          />
-        ) : (
-          <div
-            className="absolute inset-3 rounded-full shadow-2xl border-4 border-[#6c1616]"
-            style={{
-              background:
-                'radial-gradient(circle at 35% 30%, #b91c1c 0%, #881313 55%, #5c0c0c 100%)',
-            }}
-          />
-        )}
-        <span
-          className="relative z-10 text-5xl font-normal pointer-events-none select-none tracking-tight flex items-center gap-1"
-          style={{
-            fontFamily: '"Great Vibes", "Alex Brush", cursive, serif',
-            color: EMERALD_UNBOXING_THEME.waxSeal.initialsColor,
-            textShadow:
-              '1px 1px 0px rgba(255,255,255,0.2), -1px -1px 0px rgba(0,0,0,0.5)',
-          }}
-        >
-          <span>{firstInitial}</span>
-          <span>{secondInitial}</span>
-        </span>
-      </div>
-    </motion.div>
+      <path
+        d="M4 56V16C4 9.373 9.373 4 16 4H56"
+        stroke="#C5A059"
+        strokeWidth="1.2"
+        strokeOpacity="0.65"
+      />
+      <path
+        d="M10 48V20C10 14.477 14.477 10 20 10H48"
+        stroke="#C5A059"
+        strokeWidth="0.7"
+        strokeOpacity="0.4"
+      />
+      <circle cx="15" cy="15" r="2.2" fill="#C5A059" fillOpacity="0.6" />
+      <path
+        d="M15 24C19 20 20 19 24 15"
+        stroke="#C5A059"
+        strokeWidth="0.8"
+        strokeOpacity="0.5"
+      />
+    </svg>
   );
 }
 
 export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProps) {
-  const [unboxState, setUnboxState] = useState<UnboxState>('back');
-  const [isMounted, setIsMounted] = useState(false);
+  const [unboxState, setUnboxState] = useState<UnboxState>('closed');
   const [isLoaded, setIsLoaded] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [statusMessage, setStatusMessage] = useState('Preparing Your Experience...');
+  const [statusMessage, setStatusMessage] = useState('Preparing Your Invitation...');
+  const [waxFailed, setWaxFailed] = useState(false);
+
+  const firstName = data.swapNames ? data.brideName : data.groomName;
+  const secondName = data.swapNames ? data.groomName : data.brideName;
+  const firstInitial = firstName?.charAt(0).toUpperCase() || 'I';
+  const secondInitial = secondName?.charAt(0).toUpperCase() || 'A';
+
+  const coverPic = data.coverImage || '/src/assets/images/nikah_card_cover_1796379751715.jpg';
+  const heroPic = data.heroImage || '/src/assets/images/nikah_cover_hero_1796379748940.jpg';
+
+  const stardust = useMemo(
+    () =>
+      Array.from({ length: 18 }).map((_, idx) => ({
+        id: idx,
+        left: `${(idx * 19 + 7) % 94}%`,
+        top: `${(idx * 29 + 11) % 92}%`,
+        size: 2 + (idx % 3),
+        duration: 4 + (idx % 5) * 1.2,
+        delay: (idx % 6) * 0.45,
+      })),
+    [],
+  );
 
   useEffect(() => {
-    setIsMounted(true);
     let minDelayDone = false;
     let assetsReady = false;
 
     const finishIfReady = () => {
       if (minDelayDone && assetsReady) {
         setProgress(100);
-        window.setTimeout(() => setIsLoaded(true), 400);
+        window.setTimeout(() => setIsLoaded(true), 320);
       }
     };
 
     const minTimer = window.setTimeout(() => {
       minDelayDone = true;
       finishIfReady();
-    }, 1800);
+    }, 1150);
 
     let pct = 0;
     const progressTimer = window.setInterval(() => {
-      pct = Math.min(95, pct + Math.random() * 10 + 4);
+      pct = Math.min(96, pct + Math.random() * 14 + 6);
       setProgress(Math.floor(pct));
-    }, 130);
+    }, 110);
 
     let msgIndex = 0;
     const messageTimer = window.setInterval(() => {
       msgIndex = (msgIndex + 1) % LOADING_MESSAGES.length;
       setStatusMessage(LOADING_MESSAGES[msgIndex]);
-    }, 700);
+    }, 650);
 
     const preloadImages = [
       '/animated-heart-envelope.svg',
       '/images/invitation/unbox/wax-seal/red-wax-seal.webp',
-      '/src/assets/images/hero_wedding_welcome_1796371363463.jpg',
+      coverPic,
+      heroPic,
     ];
 
     Promise.all([
@@ -178,10 +172,10 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
       window.clearInterval(progressTimer);
       window.clearInterval(messageTimer);
     };
-  }, []);
+  }, [coverPic, heroPic]);
 
   const handleUnbox = () => {
-    if (unboxState !== 'back') return;
+    if (unboxState !== 'closed') return;
     if (onStart) {
       try {
         onStart();
@@ -189,10 +183,12 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
         // ignore audio priming error
       }
     }
+
     setUnboxState('cracked');
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(50);
+      navigator.vibrate(40);
     }
+
     window.setTimeout(() => {
       setUnboxState('opening');
       window.setTimeout(() => {
@@ -200,25 +196,23 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
         window.setTimeout(() => {
           setUnboxState('revealed');
           onComplete();
-        }, 1200);
-      }, 2500);
-    }, 600);
+        }, 950);
+      }, 1550);
+    }, 450);
   };
 
-  const monogramLetter = data.swapNames
-    ? data.brideName?.charAt(0) || 'E'
-    : data.groomName?.charAt(0) || 'J';
+  const doorsOpen = unboxState === 'opening' || unboxState === 'zooming';
 
   return (
     <>
+      {/* Elegant Preloader */}
       <AnimatePresence>
         {!isLoaded && (
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: 'easeInOut' }}
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center px-8"
-            style={{ backgroundColor: EMERALD_UNBOXING_THEME.colors.bg }}
+            transition={{ duration: 0.7, ease: 'easeInOut' }}
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center px-8 bg-[#0a1a14]"
           >
             <div className="w-full max-w-[250px] flex flex-col items-center gap-5">
               <img
@@ -227,16 +221,12 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                 referrerPolicy="no-referrer"
                 className="w-24 h-24 md:w-28 md:h-28 object-contain drop-shadow-md"
               />
-              <div
-                className="w-full h-[3px] rounded-full overflow-hidden relative"
-                style={{ backgroundColor: `${EMERALD_UNBOXING_THEME.colors.primary}33` }}
-              >
+              <div className="w-full h-[3px] rounded-full overflow-hidden relative bg-[#C5A059]/20">
                 <motion.div
-                  className="absolute top-0 left-0 h-full rounded-full"
-                  style={{ backgroundColor: EMERALD_UNBOXING_THEME.colors.primary }}
+                  className="absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-[#8a6d3b] via-[#ffdf91] to-[#C5A059]"
                   initial={{ width: '0%' }}
                   animate={{ width: `${progress}%` }}
-                  transition={{ ease: 'linear', duration: 0.2 }}
+                  transition={{ ease: 'linear', duration: 0.18 }}
                 />
               </div>
               <div className="flex flex-col items-center w-full min-h-[50px]">
@@ -247,16 +237,12 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -5, position: 'absolute' }}
                     transition={{ duration: 0.2 }}
-                    className="font-sans tracking-[0.2em] uppercase text-[9px] sm:text-[10px] md:text-xs font-bold text-center block w-full"
-                    style={{ color: EMERALD_UNBOXING_THEME.colors.primary }}
+                    className="font-sans tracking-[0.2em] uppercase text-[9px] sm:text-[10px] md:text-xs font-bold text-center block w-full text-[#C5A059]"
                   >
                     {statusMessage}
                   </motion.span>
                 </AnimatePresence>
-                <span
-                  className="font-sans tracking-[0.2em] text-[9px] mt-3 font-medium opacity-80 tabular-nums"
-                  style={{ color: EMERALD_UNBOXING_THEME.colors.primary }}
-                >
+                <span className="font-sans tracking-[0.2em] text-[9px] mt-3 font-medium opacity-80 tabular-nums text-[#C5A059]">
                   {progress}%
                 </span>
               </div>
@@ -265,189 +251,387 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
         )}
       </AnimatePresence>
 
+      {/* Animated Royal Cover Invitation Opening Screen */}
       <AnimatePresence>
         {unboxState !== 'revealed' && (
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, pointerEvents: 'none' }}
-            transition={{ duration: 1.2, ease: 'easeOut' }}
-            className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-auto ${
-              unboxState === 'back' ? 'cursor-pointer' : ''
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none bg-[#06110d] ${
+              unboxState === 'closed' ? 'cursor-pointer' : ''
             }`}
-            style={{ backgroundColor: EMERALD_UNBOXING_THEME.colors.bg }}
-            onClick={unboxState === 'back' ? handleUnbox : undefined}
+            onClick={unboxState === 'closed' ? handleUnbox : undefined}
             role="button"
             tabIndex={0}
-            aria-label="Tap wax seal to open wedding invitation"
+            aria-label="Open Imran and Asra Wedding Invitation"
             onKeyDown={(e) => {
-              if ((e.key === 'Enter' || e.key === ' ') && unboxState === 'back') {
+              if ((e.key === 'Enter' || e.key === ' ') && unboxState === 'closed') {
                 e.preventDefault();
                 handleUnbox();
               }
             }}
           >
-            <div
-              className="absolute inset-0 backdrop-blur-2xl"
-              style={{ backgroundColor: EMERALD_UNBOXING_THEME.colors.overlay }}
-            />
+            {/* Atmospheric Blurred Cover Background */}
+            <motion.div
+              animate={{
+                scale: unboxState === 'zooming' ? 1.18 : 1.06,
+                opacity: unboxState === 'zooming' ? 0.55 : 0.35,
+              }}
+              transition={{ duration: 1.4, ease: 'easeOut' }}
+              className="absolute inset-0 pointer-events-none"
+            >
+              <img
+                src={heroPic}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover blur-[8px]"
+              />
+            </motion.div>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(10,26,20,0.45)_0%,rgba(4,12,9,0.92)_100%)] pointer-events-none" />
 
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              {[...Array(6)].map((_, idx) => (
-                <motion.div
-                  key={idx}
-                  className="absolute rounded-full blur-[60px]"
+            {/* Floating Golden Stardust Motes */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {stardust.map((mote) => (
+                <motion.span
+                  key={mote.id}
                   style={{
-                    width: 300,
-                    height: 300,
-                    left: `${(17 * idx) % 100}%`,
-                    top: `${(23 * idx) % 100}%`,
-                    backgroundColor: `${EMERALD_UNBOXING_THEME.colors.primary}1a`,
+                    left: mote.left,
+                    top: mote.top,
+                    width: mote.size,
+                    height: mote.size,
                   }}
-                  animate={{ x: [0, 50, -50, 0], y: [0, -50, 50, 0] }}
+                  animate={{
+                    y: [-14, 14, -14],
+                    opacity: [0.15, 0.75, 0.15],
+                    scale: [0.8, 1.3, 0.8],
+                  }}
                   transition={{
-                    duration: 20 + 2 * idx,
+                    duration: mote.duration,
+                    delay: mote.delay,
                     repeat: Infinity,
-                    ease: 'linear',
+                    ease: 'easeInOut',
                   }}
+                  className="absolute rounded-full bg-[#ffdf91] shadow-[0_0_8px_#C5A059]"
                 />
               ))}
             </div>
 
-            {isMounted && (
-              <div
-                className="relative flex items-center justify-center w-full h-full overflow-hidden"
-                style={{
-                  perspective: '2500px',
-                  background: `radial-gradient(circle at center, ${EMERALD_UNBOXING_THEME.colors.bg} 0%, #000 100%)`,
-                  transform: unboxState === 'zooming' ? 'scale(4)' : 'scale(1)',
-                  transition: 'transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease',
+            {/* Top Floating Script Header */}
+            <motion.div
+              initial={{ opacity: 0, y: -14 }}
+              animate={{
+                opacity: unboxState === 'closed' ? 1 : 0,
+                y: unboxState === 'closed' ? 0 : -24,
+              }}
+              transition={{ duration: 0.6 }}
+              className="relative z-20 text-center mb-4 sm:mb-5 px-4 pointer-events-none"
+            >
+              <span className="font-script text-2xl sm:text-3xl text-[#e7cb88] drop-shadow-[0_2px_12px_rgba(197,160,89,0.35)] block">
+                In the name of Allah
+              </span>
+              <span className="font-sans text-[9px] sm:text-[10px] tracking-[0.42em] uppercase text-[#C5A059]/75 block mt-1">
+                Royal Wedding Invitation
+              </span>
+            </motion.div>
+
+            {/* 3D Animated Royal Emerald Folio Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.94 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: unboxState === 'zooming' ? 1.38 : 1,
+              }}
+              transition={{
+                duration: unboxState === 'zooming' ? 1.05 : 0.9,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="relative z-20 w-[330px] sm:w-[390px] h-[495px] sm:h-[565px] max-w-[90vw] max-h-[72vh]"
+              style={{ perspective: '2000px' }}
+            >
+              {/* Soft Ambient Gold Halo Behind Card */}
+              <motion.div
+                animate={{
+                  opacity: doorsOpen ? 0.65 : [0.22, 0.4, 0.22],
+                  scale: doorsOpen ? 1.12 : [0.98, 1.03, 0.98],
                 }}
+                transition={{
+                  duration: doorsOpen ? 1 : 4,
+                  repeat: doorsOpen ? 0 : Infinity,
+                  ease: 'easeInOut',
+                }}
+                className="absolute -inset-4 rounded-[2.2rem] bg-[radial-gradient(circle,rgba(197,160,89,0.35)_0%,transparent_72%)] blur-2xl pointer-events-none"
+              />
+
+              {/* Card Container */}
+              <div
+                className="relative w-full h-full rounded-[1.75rem] shadow-[0_32px_90px_rgba(0,0,0,0.85)] border border-[#C5A059]/45 bg-[#0a1a14] overflow-visible"
+                style={{ transformStyle: 'preserve-3d' }}
               >
-                <div
-                  className="relative w-[600px] h-[400px] max-w-[90vw] max-h-[60vh] rounded-sm shadow-[0_50px_100px_rgba(0,0,0,0.5)]"
-                  style={{
-                    transformStyle: 'preserve-3d',
-                    transform:
-                      unboxState === 'back'
-                        ? 'rotateX(5deg) rotateY(-5deg)'
-                        : 'rotateX(0deg) rotateY(0deg)',
-                    transition: 'transform 2s cubic-bezier(0.4, 0, 0.2, 1)',
+                {/* INNER REVEALED COVER CARD (With Bespoke Nikah Cover Photo) */}
+                <motion.div
+                  animate={{
+                    scale: unboxState === 'zooming' ? 1.08 : doorsOpen ? 1.03 : 0.97,
+                    y: unboxState === 'zooming' ? -14 : doorsOpen ? -4 : 0,
                   }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-[1.75rem] overflow-hidden bg-[#0a1a14] z-10"
                 >
-                  {/* Top Flap */}
-                  <div
-                    className="absolute top-0 left-0 w-full h-1/2 bg-[#f4f1ea] envelope-paper-texture"
-                    style={{
-                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                      transformOrigin: 'top',
-                      transform:
-                        unboxState === 'opening' || unboxState === 'zooming'
-                          ? 'rotateX(-160deg)'
-                          : 'rotateX(0deg)',
-                      zIndex: unboxState === 'opening' || unboxState === 'zooming' ? 5 : 35,
-                      transition: 'transform 1.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                      backfaceVisibility: 'hidden',
-                    }}
+                  <img
+                    src={coverPic}
+                    alt={`${firstName} and ${secondName} Wedding Cover`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
                   />
 
-                  {/* Envelope Body Back */}
-                  <div className="absolute inset-0 bg-[#e8e4d8] z-20 shadow-[inset_0_0_40px_rgba(0,0,0,0.05)] envelope-paper-texture" />
+                  {/* Golden Arch Frame & Rich Readability Scrim */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#06110d] via-[#06110d]/35 to-[#06110d]/45" />
+                  <div className="absolute inset-3 rounded-[1.3rem] border border-[#C5A059]/55 pointer-events-none" />
+                  <div className="absolute inset-4 rounded-[1.1rem] border border-[#C5A059]/25 pointer-events-none" />
 
-                  {/* Wax Seal & Floating Prompt */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      zIndex: 40,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <div
-                      className="relative"
-                      style={{ filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.4))' }}
-                    >
-                      <WaxSeal
-                        groomName={data.groomName}
-                        brideName={data.brideName}
-                        swapNames={data.swapNames}
-                        unboxState={unboxState}
-                        onClick={handleUnbox}
-                      />
-                    </div>
+                  {/* Radiant Light Sweep When Opened */}
+                  {doorsOpen && (
+                    <motion.div
+                      initial={{ x: '-120%', opacity: 0.7 }}
+                      animate={{ x: '160%', opacity: 0 }}
+                      transition={{ duration: 1.35, ease: 'easeOut' }}
+                      className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#ffdf91]/40 to-transparent skew-x-[-18deg] pointer-events-none"
+                    />
+                  )}
 
-                    {unboxState === 'back' && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute top-[-80px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 w-full pointer-events-none"
-                      >
-                        <span
-                          className="font-script text-2xl italic drop-shadow-lg"
-                          style={{ color: EMERALD_UNBOXING_THEME.colors.primary }}
-                        >
-                          You are invited
-                        </span>
-                        <motion.div
-                          animate={{ y: [0, 5, 0] }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                          className="w-[1px] h-12 bg-gradient-to-b from-transparent via-current to-transparent"
-                          style={{ color: `${EMERALD_UNBOXING_THEME.colors.primary}cc` }}
-                        />
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Envelope Front Pocket */}
-                  <div
-                    className="absolute inset-0 bg-[#e8e4d8] z-[25] envelope-paper-texture"
-                    style={{
-                      clipPath: 'polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%)',
-                      boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
-                    }}
-                  />
-
-                  {/* Sliding Inner Invitation Card */}
-                  <div
-                    className="absolute inset-4 bg-[#fcf8f0] z-[15] transition-all duration-1000 flex items-center justify-center shadow-2xl rounded-sm linen-card-texture"
-                    style={{
-                      transform:
-                        unboxState === 'zooming'
-                          ? 'translateX(120%) scale(1.2)'
-                          : unboxState === 'opening'
-                            ? 'translateX(10%)'
-                            : 'translateX(0)',
-                      opacity: unboxState === 'zooming' ? 0 : 1,
-                    }}
-                  >
-                    <div
-                      className="w-[85%] h-[85%] border-2 rounded-sm flex flex-col items-center justify-center p-8 text-center"
-                      style={{ borderColor: `${EMERALD_UNBOXING_THEME.colors.primary}33` }}
-                    >
-                      <div
-                        className="w-12 h-12 border rounded-full flex items-center justify-center mb-4"
-                        style={{ borderColor: `${EMERALD_UNBOXING_THEME.colors.primary}66` }}
-                      >
-                        <span
-                          className="font-serif text-xl"
-                          style={{ color: EMERALD_UNBOXING_THEME.colors.primary }}
-                        >
-                          {monogramLetter}
-                        </span>
-                      </div>
-                      <div
-                        className="h-[1px] w-12 mb-4"
-                        style={{ backgroundColor: `${EMERALD_UNBOXING_THEME.colors.primary}33` }}
-                      />
-                      <span className="font-script text-[#0a1a14] text-xl">
-                        Wedding Invitation
+                  {/* Cover Card Typography Overlay */}
+                  <div className="absolute inset-0 flex flex-col justify-between items-center text-center p-7 z-10">
+                    <div className="pt-2">
+                      <span className="font-sans text-[9px] tracking-[0.45em] uppercase text-[#ffdf91]/90 block">
+                        Insha Allah Nikah
                       </span>
                     </div>
+
+                    <div className="space-y-2 pb-2">
+                      <div className="h-px w-14 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent mx-auto mb-3" />
+                      <h2 className="font-serif text-3xl sm:text-4xl text-white tracking-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
+                        {firstName}{' '}
+                        <span className="font-script text-[#C5A059] text-4xl sm:text-5xl mx-1">
+                          &amp;
+                        </span>{' '}
+                        {secondName}
+                      </h2>
+                      <p className="font-sans text-[10px] tracking-[0.35em] uppercase text-[#e5d5b5]/90">
+                        {data.eventDateText || 'Sunday · 20 December 2026'}
+                      </p>
+                    </div>
                   </div>
+                </motion.div>
+
+                {/* LEFT 3D EMERALD VELVET DOOR */}
+                <motion.div
+                  animate={{
+                    rotateY: doorsOpen ? -128 : 0,
+                    opacity: unboxState === 'zooming' ? 0 : 1,
+                  }}
+                  transition={{
+                    rotateY: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.6 },
+                  }}
+                  style={{
+                    transformOrigin: 'left center',
+                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                  }}
+                  className="absolute top-0 left-0 w-1/2 h-full z-30 rounded-l-[1.75rem] overflow-hidden border-r border-[#C5A059]/45 shadow-[8px_0_30px_rgba(0,0,0,0.55)]"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#102b21] via-[#0a1c15] to-[#06120e]" />
+                  {/* Subtle Cover Photo Peek Tint */}
+                  <img
+                    src={coverPic}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-[200%] max-w-none h-full object-cover opacity-[0.14] mix-blend-luminosity"
+                  />
+                  {/* Ornate Gold Borders */}
+                  <div className="absolute inset-y-3 left-3 right-0 border-y border-l border-[#C5A059]/45 rounded-l-[1.25rem] pointer-events-none" />
+                  <div className="absolute inset-y-5 left-5 right-0 border-y border-l border-[#C5A059]/20 rounded-l-[1rem] pointer-events-none" />
+                  <CornerFiligree className="absolute top-4 left-4 w-11 h-11" />
+                  <CornerFiligree className="absolute bottom-4 left-4 w-11 h-11 -scale-y-100" />
+                  {/* Left Half of Gold Arch Crest */}
+                  <div className="absolute inset-0 flex flex-col items-end justify-between py-10 pr-2 pointer-events-none">
+                    <span className="font-serif text-[10px] tracking-[0.28em] uppercase text-[#C5A059]/80">
+                      {firstName}
+                    </span>
+                    <div className="w-[75%] h-[1px] bg-gradient-to-l from-[#C5A059]/50 to-transparent" />
+                    <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#e5d5b5]/65">
+                      20 · 12
+                    </span>
+                  </div>
+                </motion.div>
+
+                {/* RIGHT 3D EMERALD VELVET DOOR */}
+                <motion.div
+                  animate={{
+                    rotateY: doorsOpen ? 128 : 0,
+                    opacity: unboxState === 'zooming' ? 0 : 1,
+                  }}
+                  transition={{
+                    rotateY: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.6 },
+                  }}
+                  style={{
+                    transformOrigin: 'right center',
+                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                  }}
+                  className="absolute top-0 right-0 w-1/2 h-full z-30 rounded-r-[1.75rem] overflow-hidden border-l border-[#C5A059]/45 shadow-[-8px_0_30px_rgba(0,0,0,0.55)]"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-bl from-[#102b21] via-[#0a1c15] to-[#06120e]" />
+                  {/* Subtle Cover Photo Peek Tint */}
+                  <img
+                    src={coverPic}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-[200%] max-w-none -translate-x-1/2 h-full object-cover opacity-[0.14] mix-blend-luminosity"
+                  />
+                  {/* Ornate Gold Borders */}
+                  <div className="absolute inset-y-3 right-3 left-0 border-y border-r border-[#C5A059]/45 rounded-r-[1.25rem] pointer-events-none" />
+                  <div className="absolute inset-y-5 right-5 left-0 border-y border-r border-[#C5A059]/20 rounded-r-[1rem] pointer-events-none" />
+                  <CornerFiligree className="absolute top-4 right-4 w-11 h-11 -scale-x-100" />
+                  <CornerFiligree className="absolute bottom-4 right-4 w-11 h-11 -scale-x-100 -scale-y-100" />
+                  {/* Right Half of Gold Arch Crest */}
+                  <div className="absolute inset-0 flex flex-col items-start justify-between py-10 pl-2 pointer-events-none">
+                    <span className="font-serif text-[10px] tracking-[0.28em] uppercase text-[#C5A059]/80">
+                      {secondName}
+                    </span>
+                    <div className="w-[75%] h-[1px] bg-gradient-to-r from-[#C5A059]/50 to-transparent" />
+                    <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#e5d5b5]/65">
+                      2026
+                    </span>
+                  </div>
+                </motion.div>
+
+                {/* TOP FLOATING COVER CREST OVER THE SEAM (Fades as doors open) */}
+                <motion.div
+                  animate={{
+                    opacity: unboxState === 'closed' ? 1 : 0,
+                    y: unboxState === 'closed' ? 0 : -12,
+                  }}
+                  transition={{ duration: 0.35 }}
+                  className="absolute inset-x-0 top-14 sm:top-16 z-40 flex flex-col items-center pointer-events-none px-8 text-center"
+                >
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 border border-[#C5A059]/60 shadow-[0_10px_30px_rgba(0,0,0,0.6)] bg-[#0a1a14]/90 mb-3 overflow-hidden">
+                    <img
+                      src={coverPic}
+                      alt={`${firstName} & ${secondName}`}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover rounded-full"
+                    />
+                  </div>
+                  <h1 className="font-serif text-2xl sm:text-3xl text-white tracking-wide drop-shadow-md">
+                    {firstName}{' '}
+                    <span className="font-script text-[#C5A059] text-3xl sm:text-4xl mx-0.5">
+                      &amp;
+                    </span>{' '}
+                    {secondName}
+                  </h1>
+                </motion.div>
+
+                {/* CENTER INTERACTIVE WAX SEAL */}
+                <div className="absolute inset-0 z-50 flex items-center justify-center pt-20 sm:pt-24 pointer-events-none">
+                  {unboxState === 'cracked' && <SealSparkleBurst />}
+
+                  <motion.button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUnbox();
+                    }}
+                    animate={{
+                      scale:
+                        unboxState === 'cracked'
+                          ? [1, 1.18, 0.7]
+                          : doorsOpen
+                            ? 0
+                            : [1, 1.04, 1],
+                      rotate: unboxState === 'cracked' ? [0, -8, 8, 0] : 0,
+                      opacity: doorsOpen ? 0 : 1,
+                    }}
+                    transition={
+                      unboxState === 'closed'
+                        ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+                        : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+                    }
+                    whileHover={unboxState === 'closed' ? { scale: 1.08 } : undefined}
+                    whileTap={unboxState === 'closed' ? { scale: 0.94 } : undefined}
+                    className={`relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center focus:outline-none ${
+                      unboxState === 'closed' ? 'pointer-events-auto cursor-pointer' : ''
+                    }`}
+                    aria-label="Break wax seal to open invitation"
+                  >
+                    {/* Breathing Gold Aura Ring */}
+                    <motion.div
+                      animate={{ scale: [0.92, 1.18, 0.92], opacity: [0.25, 0.65, 0.25] }}
+                      transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                      className="absolute inset-1 rounded-full border border-[#C5A059]/60 shadow-[0_0_24px_rgba(197,160,89,0.5)]"
+                    />
+
+                    {!waxFailed ? (
+                      <img
+                        src="/images/invitation/unbox/wax-seal/red-wax-seal.webp"
+                        alt="Wax Seal"
+                        referrerPolicy="no-referrer"
+                        onError={() => setWaxFailed(true)}
+                        className="absolute inset-0 w-full h-full object-contain drop-shadow-[0_12px_25px_rgba(0,0,0,0.75)]"
+                      />
+                    ) : (
+                      <div
+                        className="absolute inset-3 rounded-full shadow-2xl border-4 border-[#6c1616]"
+                        style={{
+                          background:
+                            'radial-gradient(circle at 35% 30%, #b91c1c 0%, #881313 55%, #5c0c0c 100%)',
+                        }}
+                      />
+                    )}
+
+                    <span
+                      className="relative z-10 text-4xl sm:text-5xl font-normal pointer-events-none select-none tracking-tight flex items-center gap-1"
+                      style={{
+                        fontFamily: '"Great Vibes", "Alex Brush", cursive, serif',
+                        color: '#4a0d0d',
+                        textShadow:
+                          '1px 1px 0px rgba(255,255,255,0.22), -1px -1px 0px rgba(0,0,0,0.5)',
+                      }}
+                    >
+                      <span>{firstInitial}</span>
+                      <span>{secondInitial}</span>
+                    </span>
+                  </motion.button>
                 </div>
               </div>
-            )}
+            </motion.div>
+
+            {/* Bottom Interactive Prompt Button */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{
+                opacity: unboxState === 'closed' ? 1 : 0,
+                y: unboxState === 'closed' ? 0 : 18,
+              }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="relative z-20 mt-6 sm:mt-7"
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleUnbox();
+                }}
+                className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-[#C5A059]/45 bg-[#0a1a14]/80 backdrop-blur-md text-[#e7cb88] hover:bg-[#C5A059] hover:text-[#0a1a14] transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer group"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#C5A059] group-hover:text-[#0a1a14] transition-colors" />
+                <span className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.28em] uppercase whitespace-nowrap">
+                  Tap to Open Invitation
+                </span>
+              </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

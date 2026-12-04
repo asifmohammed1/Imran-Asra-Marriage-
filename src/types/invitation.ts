@@ -53,6 +53,7 @@ export interface InvitationData {
   fallbackYoutubeVideoId?: string;
   songTitle?: string;
   unboxStyle: 'envelope';
+  coverImage?: string;
   welcomeImage: ToggleableField;
   inviteTitle: ToggleableField;
   inviteSubtitle?: ToggleableField;
@@ -123,9 +124,10 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   fallbackYoutubeVideoId: 'z_e1d5_VVfw',
   songTitle: 'Ramayana: Mangal Rang',
   unboxStyle: 'envelope',
+  coverImage: '/src/assets/images/nikah_card_cover_1796379751715.jpg',
   welcomeImage: {
     active: true,
-    value: '/src/assets/images/hero_wedding_welcome_1796371363463.jpg',
+    value: '/src/assets/images/nikah_cover_hero_1796379748940.jpg',
   },
   inviteTitle: {
     active: true,
@@ -173,6 +175,7 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   slideshow: {
     active: true,
     links: [
+      '/src/assets/images/nikah_card_cover_1796379751715.jpg',
       '/src/assets/images/couple_gallery_one_1796371364509.jpg',
       '/src/assets/images/couple_gallery_two_1796371365181.jpg',
       '/src/assets/images/couple_gallery_three_1796371365915.jpg',
