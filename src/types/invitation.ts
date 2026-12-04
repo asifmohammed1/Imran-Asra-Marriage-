@@ -51,6 +51,7 @@ export interface InvitationData {
   musicUrl: string;
   youtubeVideoId?: string;
   fallbackYoutubeVideoId?: string;
+  musicStartSeconds?: number;
   songTitle?: string;
   unboxStyle: 'envelope';
   coverImage?: string;
@@ -93,12 +94,12 @@ export interface InvitationData {
 export const DEMO_INVITATION_DATA: InvitationData = {
   templateSlug: 'emerald-noir',
   orderItemId: 'imran-asra-emerald-noir',
-  scratchCardShape: 'rectangle',
+  scratchCardShape: 'heart',
   groomName: 'Imran',
   brideName: 'Asra',
   groomNameSuffix: 'Mohammad Imran Nazeer · S/o Mohammad Samdhani Sahab',
   brideNameSuffix: 'Mohammad Asra · D/o Mrs. & Mr. Mohammad Ankushavali',
-  eventType: 'Insha Allah Nikah',
+  eventType: 'Nikah',
   eventDate: '2026-12-20',
   eventTime: '11:00 AM',
   hijriDate: '10th Rajjabul-Murajjab 1448 Hijri',
@@ -106,7 +107,7 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   venueAddress: 'Bhupalpally Road, Parkal, Dist. Hanamkonda',
   primaryVenueNote: '10th Rajjabul-Murajjab 1448 Hijri · Lunch Follows',
   useGoogleMap: true,
-  primaryMapTitle: 'Insha Allah Nikah',
+  primaryMapTitle: 'Nikah',
   googleMapLink:
     'https://www.google.com/maps/search/?api=1&query=G.M.R.+Gardens+Bhupalpally+Road+Parkal+Hanamkonda',
   useSecondaryMap: true,
@@ -122,6 +123,7 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   musicUrl: '',
   youtubeVideoId: 'Wm4KBCU7AXs',
   fallbackYoutubeVideoId: 'z_e1d5_VVfw',
+  musicStartSeconds: 15,
   songTitle: 'Ramayana: Mangal Rang',
   unboxStyle: 'envelope',
   coverImage: '/src/assets/images/nikah_card_cover_1796379751715.jpg',
@@ -166,7 +168,7 @@ export const DEMO_INVITATION_DATA: InvitationData = {
     active: true,
     items: [
       { time: '07:00 PM', timeText: 'Sat, 19 Dec · 07:00 PM', event: 'Manja Ceremony (Mancherial)' },
-      { time: '11:00 AM', timeText: 'Sun, 20 Dec · 11:00 AM', event: 'Insha Allah Nikah' },
+      { time: '11:00 AM', timeText: 'Sun, 20 Dec · 11:00 AM', event: 'Nikah' },
       { time: '01:00 PM', timeText: 'Sun, 20 Dec · Lunch Follows', event: 'Nikah Lunch Feast' },
       { time: '08:00 PM', timeText: 'Mon, 21 Dec · 08:00 PM', event: 'Valima Dinner' },
       { time: '09:00 PM', timeText: 'Mon, 21 Dec · Dinner Follows', event: 'Dinner & Blessings' },
@@ -204,7 +206,7 @@ export const DEMO_INVITATION_DATA: InvitationData = {
     value: 'With Best Compliments From: Near & Dear.',
   },
   revealTitle: 'Special Date Reveal',
-  ceremonyTitle: 'Insha Allah Nikah',
+  ceremonyTitle: 'Nikah',
   guestName: 'Distinguished Guest',
   heroStyle: 'classic',
   rsvpCount: 12,

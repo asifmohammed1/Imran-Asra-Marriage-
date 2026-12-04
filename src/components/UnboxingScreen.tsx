@@ -196,9 +196,9 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
         window.setTimeout(() => {
           setUnboxState('revealed');
           onComplete();
-        }, 950);
-      }, 1550);
-    }, 450);
+        }, 1350);
+      }, 2750);
+    }, 650);
   };
 
   const doorsOpen = unboxState === 'opening' || unboxState === 'zooming';
@@ -257,7 +257,7 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, pointerEvents: 'none' }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
             className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none bg-[#06110d] ${
               unboxState === 'closed' ? 'cursor-pointer' : ''
             }`}
@@ -344,7 +344,7 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                 scale: unboxState === 'zooming' ? 1.38 : 1,
               }}
               transition={{
-                duration: unboxState === 'zooming' ? 1.05 : 0.9,
+                duration: unboxState === 'zooming' ? 1.45 : 1.0,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative z-20 w-[330px] sm:w-[390px] h-[495px] sm:h-[565px] max-w-[90vw] max-h-[72vh]"
@@ -375,7 +375,7 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                     scale: unboxState === 'zooming' ? 1.08 : doorsOpen ? 1.03 : 0.97,
                     y: unboxState === 'zooming' ? -14 : doorsOpen ? -4 : 0,
                   }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 2.1, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0 rounded-[1.75rem] overflow-hidden bg-[#0a1a14] z-10"
                 >
                   <img
@@ -395,7 +395,7 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                     <motion.div
                       initial={{ x: '-120%', opacity: 0.7 }}
                       animate={{ x: '160%', opacity: 0 }}
-                      transition={{ duration: 1.35, ease: 'easeOut' }}
+                      transition={{ duration: 2.2, ease: 'easeOut' }}
                       className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#ffdf91]/40 to-transparent skew-x-[-18deg] pointer-events-none"
                     />
                   )}
@@ -404,7 +404,7 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                   <div className="absolute inset-0 flex flex-col justify-between items-center text-center p-7 z-10">
                     <div className="pt-2">
                       <span className="font-sans text-[9px] tracking-[0.45em] uppercase text-[#ffdf91]/90 block">
-                        Insha Allah Nikah
+                        Nikah
                       </span>
                     </div>
 
@@ -431,8 +431,8 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                     opacity: unboxState === 'zooming' ? 0 : 1,
                   }}
                   transition={{
-                    rotateY: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.6 },
+                    rotateY: { duration: 2.4, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.85 },
                   }}
                   style={{
                     transformOrigin: 'left center',
@@ -473,8 +473,8 @@ export function UnboxingScreen({ data, onStart, onComplete }: UnboxingScreenProp
                     opacity: unboxState === 'zooming' ? 0 : 1,
                   }}
                   transition={{
-                    rotateY: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.6 },
+                    rotateY: { duration: 2.4, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.85 },
                   }}
                   style={{
                     transformOrigin: 'right center',

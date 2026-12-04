@@ -33,12 +33,8 @@ import { UnboxingScreen } from './UnboxingScreen';
 
 interface RSVPFormState {
   name: string;
-  phone: string;
-  email: string;
   attendance: 'joyfully accept' | 'regretfully decline';
-  notes: string;
   adultsCount: number;
-  childrenCount: number;
   attendingEvents: string[];
 }
 
@@ -53,15 +49,13 @@ export function EmeraldNoirInvitation() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  const defaultValimaEvent = data.secondaryMapTitle || 'Valima Dinner';
+
   const [formState, setFormState] = useState<RSVPFormState>({
     name: '',
-    phone: '',
-    email: '',
     attendance: 'joyfully accept',
-    notes: '',
     adultsCount: 1,
-    childrenCount: 0,
-    attendingEvents: [],
+    attendingEvents: [defaultValimaEvent],
   });
 
   const slideshowRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +65,7 @@ export function EmeraldNoirInvitation() {
       musicUrl: data.musicUrl,
       youtubeVideoId: data.youtubeVideoId,
       fallbackYoutubeVideoId: data.fallbackYoutubeVideoId,
+      startSeconds: data.musicStartSeconds,
       useMusic: data.useMusic,
       isOpen,
       setIsOpen,
@@ -168,7 +163,7 @@ export function EmeraldNoirInvitation() {
   const dateParts = getCalendarDateParts(data.eventDate);
 
   const rsvpEventOptions = useMemo(() => {
-    const mainTitle = (data.eventType || 'Insha Allah Nikah').trim();
+    const mainTitle = (data.eventType || 'Nikah').trim();
     const rawOptions = [
       {
         title: mainTitle,
@@ -657,12 +652,20 @@ export function EmeraldNoirInvitation() {
 
                 <ScratchCard
                   width={data.scratchCardShape === 'circle' ? 240 : 280}
-                  height={data.scratchCardShape === 'circle' ? 240 : 260}
+                  height={
+                    data.scratchCardShape === 'circle'
+                      ? 240
+                      : data.scratchCardShape === 'heart'
+                        ? 270
+                        : 260
+                  }
                   shape={data.scratchCardShape}
                 >
                   <div
                     style={{ backgroundColor: '#fdfaf5' }}
-                    className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden"
+                    className={`w-full h-full flex flex-col items-center justify-center relative overflow-hidden ${
+                      data.scratchCardShape === 'heart' ? 'pb-7 pt-2 px-6' : ''
+                    }`}
                   >
                     <div className="absolute inset-0 opacity-[0.04] pointer-events-none linen-card-texture" />
                     <span
@@ -677,20 +680,20 @@ export function EmeraldNoirInvitation() {
                         fontWeight: 900,
                         WebkitTextStroke: '1px #C5A059',
                       }}
-                      className="font-serif text-4xl sm:text-5xl relative z-10 leading-none my-2 tabular-nums"
+                      className="font-serif text-4xl sm:text-5xl relative z-10 leading-none my-1.5 tabular-nums"
                     >
                       {isMounted ? dateParts.day : ''}
                     </span>
                     <span
                       style={{ color: '#C5A059' }}
-                      className="font-script text-lg sm:text-xl mt-1 relative z-10 leading-none capitalize"
+                      className="font-script text-lg sm:text-xl mt-0.5 relative z-10 leading-none capitalize"
                     >
                       {isMounted ? dateParts.monthYear : ''}
                     </span>
                     {data.hijriDate && (
                       <span
                         style={{ color: '#8a6d3b' }}
-                        className="font-sans text-[10px] tracking-[0.12em] uppercase mt-2.5 relative z-10 px-3 text-center"
+                        className="font-sans text-[9px] tracking-[0.1em] uppercase mt-2 relative z-10 max-w-[175px] leading-snug text-center"
                       >
                         {data.hijriDate}
                       </span>
@@ -699,7 +702,7 @@ export function EmeraldNoirInvitation() {
                 </ScratchCard>
               </motion.div>
 
-              {/* Primary Venue Card: Insha Allah Nikah */}
+              {/* Primary Venue Card: Nikah */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -753,7 +756,7 @@ export function EmeraldNoirInvitation() {
                       loading="lazy"
                       src={`https://maps.google.com/maps?q=${encodeURIComponent(
                         `${data.venueName} ${data.venueAddress}`,
-                      )}&t=&z=15&ie=UTF8&iwloc=B&output=embed`}
+                      )}&t=h&z=15&ie=UTF8&iwloc=B&output=embed`}
                     />
                   </motion.div>
                 )}
@@ -839,7 +842,7 @@ export function EmeraldNoirInvitation() {
                         loading="lazy"
                         src={`https://maps.google.com/maps?q=${encodeURIComponent(
                           `${data.secondaryVenueName || ''} ${data.secondaryMapAddress || ''}`.trim(),
-                        )}&t=&z=15&ie=UTF8&iwloc=B&output=embed`}
+                        )}&t=h&z=15&ie=UTF8&iwloc=B&output=embed`}
                       />
                     </motion.div>
                   )}
@@ -1078,7 +1081,7 @@ export function EmeraldNoirInvitation() {
                         onSubmit={handleSubmitRSVP}
                         className="max-w-lg mx-auto bg-[#0d1f18] p-6 sm:p-7 rounded-3xl border border-[#C5A059]/10 text-left space-y-4"
                       >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div className="space-y-4">
                           <div className="space-y-1.5">
                             <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
                               Your Full Name
@@ -1093,36 +1096,7 @@ export function EmeraldNoirInvitation() {
                             />
                           </div>
 
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
-                              Phone Number
-                            </label>
-                            <input
-                              required
-                              type="tel"
-                              value={formState.phone}
-                              onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                              placeholder="Enter your phone number"
-                              className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5 md:col-span-2">
-                            <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
-                              Email Address (Optional)
-                            </label>
-                            <input
-                              type="email"
-                              value={formState.email}
-                              onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                              placeholder="Enter your email"
-                              className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all"
-                            />
-                          </div>
-                        </div>
-
-                        {formState.attendance === 'joyfully accept' && (
-                          <div className="grid grid-cols-2 gap-3.5">
+                          {formState.attendance === 'joyfully accept' && (
                             <div className="space-y-1.5">
                               <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
                                 Adults Count
@@ -1138,41 +1112,10 @@ export function EmeraldNoirInvitation() {
                                     adultsCount: parseInt(e.target.value, 10) || 1,
                                   })
                                 }
-                                className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all tabular-nums"
+                                className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all tabular-nums"
                               />
                             </div>
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
-                                Children Count
-                              </label>
-                              <input
-                                required
-                                type="number"
-                                min="0"
-                                value={formState.childrenCount}
-                                onChange={(e) =>
-                                  setFormState({
-                                    ...formState,
-                                    childrenCount: parseInt(e.target.value, 10) || 0,
-                                  })
-                                }
-                                className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all tabular-nums"
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] uppercase tracking-widest text-[#C5A059] font-bold block">
-                            Notes
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={formState.notes}
-                            onChange={(e) => setFormState({ ...formState, notes: e.target.value })}
-                            placeholder="Wishes, diet requirements, or just a hello..."
-                            className="w-full bg-[#0a1a14] border border-[#C5A059]/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#C5A059] transition-all resize-none h-20"
-                          />
+                          )}
                         </div>
 
                         <div className="space-y-2.5 pt-2 pb-2">
@@ -1292,6 +1235,7 @@ export function EmeraldNoirInvitation() {
                                       setFormState({
                                         ...formState,
                                         attendance: 'joyfully accept',
+                                        attendingEvents: [defaultValimaEvent],
                                       });
                                     }
                                   }}

@@ -174,11 +174,15 @@ export function ScratchCard({
     }
 
     ctx.globalCompositeOperation = 'source-over';
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = effectiveShape === 'heart' ? 'bold 14px sans-serif' : 'bold 16px sans-serif';
     ctx.fillStyle = overlayTextColor;
     ctx.textAlign = 'center';
-    ctx.fillText(overlayText, width / 2, height / 2 + 6);
-  }, [width, height, overlayColor, overlayText, overlayTextColor]);
+    ctx.fillText(
+      overlayText,
+      width / 2,
+      effectiveShape === 'heart' ? height * 0.45 : height / 2 + 6,
+    );
+  }, [width, height, overlayColor, overlayText, overlayTextColor, effectiveShape]);
 
   const checkCompletion = () => {
     const canvas = canvasRef.current;

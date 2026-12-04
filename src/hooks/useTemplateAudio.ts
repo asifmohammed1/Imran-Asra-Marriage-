@@ -7,7 +7,11 @@ interface YTPlayer {
   unMute: () => void;
   setVolume: (vol: number) => void;
   getPlayerState: () => number;
-  loadVideoById: (videoId: string) => void;
+  getCurrentTime?: () => number;
+  seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
+  loadVideoById: (
+    videoIdOrConfig: string | { videoId: string; startSeconds?: number },
+  ) => void;
   destroy: () => void;
 }
 
@@ -42,6 +46,7 @@ interface UseTemplateAudioOptions {
   musicUrl?: string;
   youtubeVideoId?: string;
   fallbackYoutubeVideoId?: string;
+  startSeconds?: number;
   useMusic?: boolean;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
@@ -50,6 +55,7 @@ interface UseTemplateAudioOptions {
 export function useTemplateAudio({
   youtubeVideoId,
   fallbackYoutubeVideoId,
+  startSeconds = 0,
   useMusic = true,
   isOpen,
   setIsOpen,
@@ -60,10 +66,30 @@ export function useTemplateAudio({
   const ytReadyRef = useRef(false);
   const pendingPlayRef = useRef(false);
   const usedFallbackRef = useRef(false);
+  const hasStartedRef = useRef(false);
 
   const [isMuted, setIsMuted] = useState(true);
   const userPausedRef = useRef(false);
   const primedRef = useRef(false);
+
+  const startOrResumeYT = useCallback(
+    (player: YTPlayer) => {
+      if (!hasStartedRef.current && startSeconds > 0) {
+        hasStartedRef.current = true;
+        player.seekTo(startSeconds, true);
+      } else if (startSeconds > 0 && typeof player.getCurrentTime === 'function') {
+        const current = player.getCurrentTime();
+        if (current < startSeconds - 1) {
+          player.seekTo(startSeconds, true);
+        }
+      }
+      player.unMute();
+      player.setVolume(85);
+      player.playVideo();
+      setIsMuted(false);
+    },
+    [startSeconds],
+  );
 
   // Load YouTube IFrame API when youtubeVideoId is provided
   useEffect(() => {
@@ -89,6 +115,7 @@ export function useTemplateAudio({
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
+          start: startSeconds,
           playlist: youtubeVideoId,
         },
         events: {
@@ -97,9 +124,7 @@ export function useTemplateAudio({
             event.target.setVolume(85);
             if (pendingPlayRef.current && !userPausedRef.current) {
               try {
-                event.target.unMute();
-                event.target.playVideo();
-                setIsMuted(false);
+                startOrResumeYT(event.target);
               } catch {
                 // wait for user gesture
               }
@@ -108,18 +133,26 @@ export function useTemplateAudio({
           onStateChange: (event) => {
             // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
             if (event.data === 1) {
+              hasStartedRef.current = true;
               setIsMuted(false);
             } else if (event.data === 2 && userPausedRef.current) {
               setIsMuted(true);
             } else if (event.data === 0) {
+              if (startSeconds > 0) {
+                event.target.seekTo(startSeconds, true);
+              }
               event.target.playVideo();
             }
           },
           onError: () => {
             if (fallbackYoutubeVideoId && !usedFallbackRef.current && ytPlayerRef.current) {
               usedFallbackRef.current = true;
+              hasStartedRef.current = false;
               try {
-                ytPlayerRef.current.loadVideoById(fallbackYoutubeVideoId);
+                ytPlayerRef.current.loadVideoById({
+                  videoId: fallbackYoutubeVideoId,
+                  startSeconds,
+                });
               } catch {
                 // ignore
               }
@@ -157,7 +190,7 @@ export function useTemplateAudio({
         ytReadyRef.current = false;
       }
     };
-  }, [useMusic, youtubeVideoId, fallbackYoutubeVideoId]);
+  }, [useMusic, youtubeVideoId, fallbackYoutubeVideoId, startSeconds, startOrResumeYT]);
 
   const primeAudio = useCallback(() => {
     if (!useMusic || primedRef.current) return;
@@ -168,10 +201,7 @@ export function useTemplateAudio({
       pendingPlayRef.current = true;
       if (ytPlayerRef.current && ytReadyRef.current) {
         try {
-          ytPlayerRef.current.unMute();
-          ytPlayerRef.current.setVolume(85);
-          ytPlayerRef.current.playVideo();
-          setIsMuted(false);
+          startOrResumeYT(ytPlayerRef.current);
         } catch {
           // will retry on open
         }
@@ -194,7 +224,7 @@ export function useTemplateAudio({
           audio.muted = false;
         });
     }
-  }, [useMusic, youtubeVideoId]);
+  }, [useMusic, youtubeVideoId, startOrResumeYT]);
 
   const playMusic = useCallback(() => {
     if (!useMusic) return;
@@ -204,10 +234,7 @@ export function useTemplateAudio({
     if (youtubeVideoId) {
       if (ytPlayerRef.current && ytReadyRef.current) {
         try {
-          ytPlayerRef.current.unMute();
-          ytPlayerRef.current.setVolume(85);
-          ytPlayerRef.current.playVideo();
-          setIsMuted(false);
+          startOrResumeYT(ytPlayerRef.current);
         } catch {
           setIsMuted(true);
         }
@@ -217,12 +244,16 @@ export function useTemplateAudio({
 
     const audio = audioRef.current;
     if (!audio) return;
+    if (!hasStartedRef.current && startSeconds > 0) {
+      audio.currentTime = startSeconds;
+      hasStartedRef.current = true;
+    }
     audio.muted = false;
     audio
       .play()
       .then(() => setIsMuted(false))
       .catch(() => setIsMuted(true));
-  }, [useMusic, youtubeVideoId]);
+  }, [useMusic, youtubeVideoId, startSeconds, startOrResumeYT]);
 
   const pauseMusic = useCallback(() => {
     userPausedRef.current = true;
@@ -274,10 +305,7 @@ export function useTemplateAudio({
     if (youtubeVideoId) {
       if (ytPlayerRef.current && ytReadyRef.current) {
         try {
-          ytPlayerRef.current.unMute();
-          ytPlayerRef.current.setVolume(85);
-          ytPlayerRef.current.playVideo();
-          setIsMuted(false);
+          startOrResumeYT(ytPlayerRef.current);
         } catch {
           // will resume on next interaction
         }
@@ -287,6 +315,10 @@ export function useTemplateAudio({
 
     const audio = audioRef.current;
     if (audio) {
+      if (!hasStartedRef.current && startSeconds > 0) {
+        audio.currentTime = startSeconds;
+        hasStartedRef.current = true;
+      }
       audio.muted = false;
       window.setTimeout(() => {
         audio
@@ -295,7 +327,7 @@ export function useTemplateAudio({
           .catch(() => setIsMuted(true));
       }, 150);
     }
-  }, [useMusic, setIsOpen, youtubeVideoId]);
+  }, [useMusic, setIsOpen, youtubeVideoId, startSeconds, startOrResumeYT]);
 
   useEffect(() => {
     if (!isOpen || !useMusic) return;
@@ -306,10 +338,7 @@ export function useTemplateAudio({
           try {
             const state = ytPlayerRef.current.getPlayerState?.();
             if (state !== 1) {
-              ytPlayerRef.current.unMute();
-              ytPlayerRef.current.setVolume(85);
-              ytPlayerRef.current.playVideo();
-              setIsMuted(false);
+              startOrResumeYT(ytPlayerRef.current);
             }
           } catch {
             // ignore
@@ -334,7 +363,7 @@ export function useTemplateAudio({
       window.removeEventListener('touchstart', resumeOnInteraction);
       window.removeEventListener('click', resumeOnInteraction);
     };
-  }, [isOpen, useMusic, youtubeVideoId]);
+  }, [isOpen, useMusic, youtubeVideoId, startOrResumeYT]);
 
   return {
     audioRef,
