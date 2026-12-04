@@ -490,14 +490,9 @@ export function TranslationProvider({
       const dict = UI_DICTIONARY[langCode] || UI_DICTIONARY.en;
       setTranslatedData({
         ...rawContent,
-        inviteTitle: { ...rawContent.inviteTitle, value: dict.inviteTitle || rawContent.inviteTitle.value },
-        welcomeMessage: { ...rawContent.welcomeMessage, value: dict.welcomeMessage || rawContent.welcomeMessage.value },
-        inviteParagraph: { ...rawContent.inviteParagraph, value: dict.inviteParagraph || rawContent.inviteParagraph.value },
         countdownTitle: { ...rawContent.countdownTitle, value: dict.countdownTitle || rawContent.countdownTitle.value },
         preWeddingTitle: dict.preWeddingTitle || rawContent.preWeddingTitle,
         revealTitle: dict.revealTitle || rawContent.revealTitle,
-        primaryMapTitle: dict.primaryMapTitle || rawContent.primaryMapTitle,
-        closingMessage: { ...rawContent.closingMessage, value: dict.closingMessage || rawContent.closingMessage.value },
       });
       setIsTranslating(false);
     }, 220);

@@ -31,20 +31,27 @@ export interface InvitationData {
   eventType?: string;
   eventDate: string;
   eventTime: string;
+  hijriDate?: string;
   venueName: string;
   venueAddress: string;
+  primaryVenueNote?: string;
   useGoogleMap: boolean;
   primaryMapTitle: string;
   googleMapLink: string;
   useSecondaryMap?: boolean;
   secondaryMapTitle?: string;
+  secondaryVenueName?: string;
   secondaryMapAddress?: string;
   secondaryMapDate?: string;
   secondaryMapTime?: string;
   secondaryMapTimeText?: string;
+  secondaryVenueNote?: string;
   secondaryMapLink?: string;
   useMusic: boolean;
   musicUrl: string;
+  youtubeVideoId?: string;
+  fallbackYoutubeVideoId?: string;
+  songTitle?: string;
   unboxStyle: 'envelope';
   welcomeImage: ToggleableField;
   inviteTitle: ToggleableField;
@@ -52,6 +59,8 @@ export interface InvitationData {
   inviteBody?: ToggleableField;
   inviteParagraph: ToggleableField;
   welcomeMessage: ToggleableField;
+  quoteText?: string;
+  quoteAttribution?: string;
   countdownTitle: ToggleableField;
   preWeddingTitle?: string;
   preWeddingEvents: {
@@ -82,20 +91,37 @@ export interface InvitationData {
 
 export const DEMO_INVITATION_DATA: InvitationData = {
   templateSlug: 'emerald-noir',
-  orderItemId: 'demo-emerald-noir',
+  orderItemId: 'imran-asra-emerald-noir',
   scratchCardShape: 'rectangle',
-  groomName: 'Jameson',
-  brideName: 'Eleanor',
-  eventType: 'Wedding',
-  eventDate: '2027-01-04',
-  eventTime: '08:00 PM',
-  venueName: 'Hotel Sahara Star',
-  venueAddress: 'Opp. Domestic Airport, Vile Parle East, Mumbai, India',
+  groomName: 'Imran',
+  brideName: 'Asra',
+  groomNameSuffix: 'Mohammad Imran Nazeer · S/o Mohammad Samdhani Sahab',
+  brideNameSuffix: 'Mohammad Asra · D/o Mrs. & Mr. Mohammad Ankushavali',
+  eventType: 'Insha Allah Nikah',
+  eventDate: '2026-12-20',
+  eventTime: '11:00 AM',
+  hijriDate: '10th Rajjabul-Murajjab 1448 Hijri',
+  venueName: 'G.M.R. Gardens',
+  venueAddress: 'Bhupalpally Road, Parkal, Dist. Hanamkonda',
+  primaryVenueNote: '10th Rajjabul-Murajjab 1448 Hijri · Lunch Follows',
   useGoogleMap: true,
-  primaryMapTitle: 'The Venue',
-  googleMapLink: 'https://maps.google.com/?q=Hotel+Sahara+Star+Mumbai',
+  primaryMapTitle: 'Insha Allah Nikah',
+  googleMapLink:
+    'https://www.google.com/maps/search/?api=1&query=G.M.R.+Gardens+Bhupalpally+Road+Parkal+Hanamkonda',
+  useSecondaryMap: true,
+  secondaryMapTitle: 'Valima Dinner',
+  secondaryVenueName: 'N.V.R. Gardens Function Hall',
+  secondaryMapAddress: 'Padmavathi Colony, Thimmapur, Mancherial',
+  secondaryMapDate: '2026-12-21',
+  secondaryMapTime: '08:00 PM',
+  secondaryVenueNote: '11th Rajjabul-Murajjab 1448 Hijri · Dinner Follows',
+  secondaryMapLink:
+    'https://www.google.com/maps/search/?api=1&query=N.V.R.+Gardens+Function+Hall+Padmavathi+Colony+Thimmapur+Mancherial',
   useMusic: true,
-  musicUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+  musicUrl: '',
+  youtubeVideoId: 'Wm4KBCU7AXs',
+  fallbackYoutubeVideoId: 'z_e1d5_VVfw',
+  songTitle: 'Ramayana: Mangal Rang',
   unboxStyle: 'envelope',
   welcomeImage: {
     active: true,
@@ -103,48 +129,45 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   },
   inviteTitle: {
     active: true,
-    value: 'Together with our families',
-  },
-  inviteParagraph: {
-    active: true,
-    value: 'We invite you to celebrate our union as we begin our life together.',
+    value: 'In the name of Allah, the Most Beneficent & the Most Merciful',
   },
   welcomeMessage: {
     active: true,
-    value: 'Welcome to our special day',
+    value:
+      'Mrs. & Mr. Mohammad Samdhani Sahab & Mrs. & Mr. Mohammad Ankushavali solicit your gracious presence on the auspicious occasion of the Marriage Ceremony',
   },
+  inviteParagraph: {
+    active: true,
+    value: 'Of Mohammad Imran Nazeer with Mohammad Asra',
+  },
+  quoteText:
+    'And among His Signs is this, that He created for you mates from among yourselves, so that you may dwell in tranquility with them, and He has put love and mercy between your (hearts), verily in that are signs for those who reflect.',
+  quoteAttribution: 'The Holy Qur’an (30:21)',
   countdownTitle: {
     active: true,
     value: 'Counting down to forever',
   },
-  preWeddingTitle: 'Pre-Wedding Events',
+  preWeddingTitle: 'Pre-Wedding Ceremony',
   preWeddingEvents: {
     active: true,
     items: [
       {
-        title: 'Engagement Party',
-        date: '2024-11-20',
+        title: 'Manja',
+        date: '2026-12-19',
         time: '07:00 PM',
-        venue: 'The Rooftop Lounge',
-        message: 'Casual attire',
-      },
-      {
-        title: 'Rehearsal Dinner',
-        date: '2024-12-23',
-        time: '07:30 PM',
-        venue: 'Bistro 101',
-        message: 'Semi-formal',
+        venue: 'Mancherial',
+        message: 'On Saturday, 19th December 2026 at 7:00 PM · Traditional Festive Attire',
       },
     ],
   },
   programTimeline: {
     active: true,
     items: [
-      { time: '06:00 PM', event: 'Arrival & Drinks' },
-      { time: '06:30 PM', event: 'Wedding Ceremony' },
-      { time: '07:30 PM', event: 'Cocktail Hour' },
-      { time: '08:30 PM', event: 'Dinner & Speeches' },
-      { time: '10:00 PM', event: 'Dancing & Celebration' },
+      { time: '07:00 PM', timeText: 'Sat, 19 Dec · 07:00 PM', event: 'Manja Ceremony (Mancherial)' },
+      { time: '11:00 AM', timeText: 'Sun, 20 Dec · 11:00 AM', event: 'Insha Allah Nikah' },
+      { time: '01:00 PM', timeText: 'Sun, 20 Dec · Lunch Follows', event: 'Nikah Lunch Feast' },
+      { time: '08:00 PM', timeText: 'Mon, 21 Dec · 08:00 PM', event: 'Valima Dinner' },
+      { time: '09:00 PM', timeText: 'Mon, 21 Dec · Dinner Follows', event: 'Dinner & Blessings' },
     ],
   },
   slideshow: {
@@ -158,27 +181,28 @@ export const DEMO_INVITATION_DATA: InvitationData = {
   },
   dressCode: {
     active: true,
-    value: 'Black-Tie Optional: Formal attire is suggested.',
+    value: 'Traditional & Festive Formal Attire is graciously welcomed.',
   },
   transportation: {
     active: true,
-    value: 'Shuttle services will be provided from the main hotel.',
+    value:
+      'Manja Venue: Mancherial.\nNikah Venue: G.M.R. Gardens, Bhupalpally Road, Parkal, Dist. Hanamkonda.\nValima Venue: N.V.R. Gardens Function Hall, Padmavathi Colony, Thimmapur, Mancherial.',
   },
   accommodation: {
-    active: true,
-    value: "Rooms are blocked at the Grand Plaza Hotel under 'Jameson-Eleanor Wedding'.",
+    active: false,
+    value: '',
   },
   giftMessage: {
     active: true,
     value:
-      'Your presence is our greatest gift. Should you wish to give, a contribution to our honeymoon fund would be appreciated.',
+      'Your gracious presence and heartfelt duas are our greatest gift as we begin our blessed journey together.',
   },
   closingMessage: {
     active: true,
-    value: "We can't wait to see you there!",
+    value: 'With Best Compliments From: Near & Dear.',
   },
   revealTitle: 'Special Date Reveal',
-  ceremonyTitle: 'The Wedding Ceremony',
+  ceremonyTitle: 'Insha Allah Nikah',
   guestName: 'Distinguished Guest',
   heroStyle: 'classic',
   rsvpCount: 12,

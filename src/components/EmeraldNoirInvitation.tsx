@@ -66,12 +66,15 @@ export function EmeraldNoirInvitation() {
 
   const slideshowRef = useRef<HTMLDivElement | null>(null);
 
-  const { audioRef, isMuted, primeAudio, toggleMusic, handleOpen } = useTemplateAudio({
-    musicUrl: data.musicUrl,
-    useMusic: data.useMusic,
-    isOpen,
-    setIsOpen,
-  });
+  const { audioRef, ytContainerRef, isMuted, primeAudio, toggleMusic, handleOpen } =
+    useTemplateAudio({
+      musicUrl: data.musicUrl,
+      youtubeVideoId: data.youtubeVideoId,
+      fallbackYoutubeVideoId: data.fallbackYoutubeVideoId,
+      useMusic: data.useMusic,
+      isOpen,
+      setIsOpen,
+    });
 
   const floatingPetals = useMemo(
     () =>
@@ -101,11 +104,18 @@ export function EmeraldNoirInvitation() {
   }, []);
 
   useEffect(() => {
-    const targetTime = new Date(
-      `${data.eventDate}T${
-        data.eventTime.includes('AM') || data.eventTime.includes('PM') ? '20:00:00' : data.eventTime
-      }`,
-    ).getTime();
+    const parse24hTime = (t: string) => {
+      const m = t.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+      if (!m) return '11:00:00';
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const period = m[3]?.toUpperCase();
+      if (period === 'PM' && h < 12) h += 12;
+      if (period === 'AM' && h === 12) h = 0;
+      return `${h.toString().padStart(2, '0')}:${min}:00`;
+    };
+
+    const targetTime = new Date(`${data.eventDate}T${parse24hTime(data.eventTime)}`).getTime();
 
     const updateTimer = () => {
       const diff = targetTime - Date.now();
@@ -141,10 +151,12 @@ export function EmeraldNoirInvitation() {
     return () => window.clearInterval(autoScrollId);
   }, [isOpen]);
 
-  const groomName = toNameCase(data.groomName || 'Jameson');
-  const brideName = toNameCase(data.brideName || 'Eleanor');
+  const groomName = toNameCase(data.groomName || 'Imran');
+  const brideName = toNameCase(data.brideName || 'Asra');
   const firstPerson = data.swapNames ? brideName : groomName;
   const secondPerson = data.swapNames ? groomName : brideName;
+  const firstSuffix = data.swapNames ? data.brideNameSuffix : data.groomNameSuffix;
+  const secondSuffix = data.swapNames ? data.groomNameSuffix : data.brideNameSuffix;
   const maxNameLen = Math.max(brideName.length, groomName.length);
   const nameSizeClass =
     maxNameLen > 15
@@ -156,15 +168,27 @@ export function EmeraldNoirInvitation() {
   const dateParts = getCalendarDateParts(data.eventDate);
 
   const rsvpEventOptions = useMemo(() => {
-    const mainTitle = (data.eventType || 'Wedding').trim();
-    const capitalizedMain = mainTitle.charAt(0).toUpperCase() + mainTitle.slice(1);
+    const mainTitle = (data.eventType || 'Insha Allah Nikah').trim();
     const rawOptions = [
       {
-        title: capitalizedMain,
+        title: mainTitle,
         date: data.eventDate,
         time: data.eventTime,
-        venue: data.venueName,
+        venue: `${data.venueName}, ${data.venueAddress}`,
       },
+      ...(data.useSecondaryMap && data.secondaryMapTitle
+        ? [
+            {
+              title: data.secondaryMapTitle,
+              date: data.secondaryMapDate,
+              time: data.secondaryMapTime,
+              timeText: data.secondaryMapTimeText,
+              venue: data.secondaryVenueName
+                ? `${data.secondaryVenueName}, ${data.secondaryMapAddress || ''}`
+                : data.secondaryMapAddress,
+            },
+          ]
+        : []),
       ...(data.preWeddingEvents.active
         ? data.preWeddingEvents.items.map((ev) => ({
             title: ev.title,
@@ -210,8 +234,17 @@ export function EmeraldNoirInvitation() {
         !isOpen ? 'h-screen overflow-hidden' : ''
       }`}
     >
-      {data.useMusic && (
-        <audio ref={audioRef} src={data.musicUrl} loop playsInline preload="auto" />
+      {data.useMusic && data.youtubeVideoId ? (
+        <div
+          aria-hidden="true"
+          className="fixed -left-[9999px] -top-[9999px] w-px h-px opacity-0 pointer-events-none overflow-hidden"
+        >
+          <div ref={ytContainerRef} />
+        </div>
+      ) : (
+        data.useMusic && (
+          <audio ref={audioRef} src={data.musicUrl} loop playsInline preload="auto" />
+        )
       )}
 
       <AnimatePresence>
@@ -261,6 +294,13 @@ export function EmeraldNoirInvitation() {
             <button
               type="button"
               onClick={toggleMusic}
+              title={
+                data.songTitle
+                  ? `${isMuted ? 'Play' : 'Pause'} ${data.songTitle}`
+                  : isMuted
+                    ? 'Play music'
+                    : 'Pause music'
+              }
               aria-label={isMuted ? 'Unmute background music' : 'Mute background music'}
               className="fixed top-6 right-6 z-[60] w-12 h-12 bg-[#0a1a14]/80 backdrop-blur-md border border-[#C5A059]/30 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-all cursor-pointer"
             >
@@ -314,6 +354,16 @@ export function EmeraldNoirInvitation() {
                   className={`font-serif ${nameSizeClass} text-white tracking-tighter drop-shadow-2xl text-center break-words w-full leading-none`}
                 >
                   <TypewriterText text={firstPerson} delayOffset={1.2} />
+                  {firstSuffix && (
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 1.9 }}
+                      className="block text-[11px] md:text-xs font-sans uppercase tracking-[0.18em] mt-3 text-[#C5A059] opacity-85 leading-relaxed"
+                    >
+                      {firstSuffix}
+                    </motion.span>
+                  )}
                 </span>
 
                 <div className="flex items-center justify-center scale-110 md:scale-125 py-2">
@@ -329,6 +379,16 @@ export function EmeraldNoirInvitation() {
                     text={secondPerson}
                     delayOffset={1.2 + 0.1 * firstPerson.length + 0.4}
                   />
+                  {secondSuffix && (
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 2.3 }}
+                      className="block text-[11px] md:text-xs font-sans uppercase tracking-[0.18em] mt-3 text-[#C5A059] opacity-85 leading-relaxed"
+                    >
+                      {secondSuffix}
+                    </motion.span>
+                  )}
                 </span>
               </h1>
 
@@ -419,9 +479,14 @@ export function EmeraldNoirInvitation() {
               className="max-w-md mx-auto"
             >
               <div className="mb-10 text-[#C5A059]/40 text-6xl font-serif leading-none">“</div>
-              <p className="font-serif text-xl md:text-2xl text-[#e5d5b5] italic leading-relaxed tracking-wide">
-                {data.welcomeMessage.value}
+              <p className="font-serif text-lg md:text-xl text-[#e5d5b5] italic leading-relaxed tracking-wide">
+                {data.quoteText || data.welcomeMessage.value}
               </p>
+              {data.quoteAttribution && (
+                <p className="mt-5 font-sans text-[11px] uppercase tracking-[0.25em] text-[#C5A059] opacity-80">
+                  {data.quoteAttribution}
+                </p>
+              )}
               <div className="mt-10 text-[#C5A059]/40 text-6xl font-serif rotate-180 leading-none">
                 “
               </div>
@@ -619,11 +684,19 @@ export function EmeraldNoirInvitation() {
                     >
                       {isMounted ? dateParts.monthYear : ''}
                     </span>
+                    {data.hijriDate && (
+                      <span
+                        style={{ color: '#8a6d3b' }}
+                        className="font-sans text-[10px] tracking-[0.12em] uppercase mt-2.5 relative z-10 px-3 text-center"
+                      >
+                        {data.hijriDate}
+                      </span>
+                    )}
                   </div>
                 </ScratchCard>
               </motion.div>
 
-              {/* Venue Card */}
+              {/* Primary Venue Card: Insha Allah Nikah */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -645,9 +718,16 @@ export function EmeraldNoirInvitation() {
                   </li>
                   <li className="flex gap-4">
                     <Clock className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" />
-                    <span className="font-sans text-sm opacity-90 leading-relaxed font-medium">
-                      {formatDateTimeVerbose(data.eventDate, data.eventTime)}
-                    </span>
+                    <div className="space-y-1">
+                      <span className="font-sans text-sm opacity-90 leading-relaxed font-medium block">
+                        {formatDateTimeVerbose(data.eventDate, data.eventTime)}
+                      </span>
+                      {data.primaryVenueNote && (
+                        <span className="font-sans text-xs text-[#C5A059] opacity-85 block">
+                          {data.primaryVenueNote}
+                        </span>
+                      )}
+                    </div>
                   </li>
                 </ul>
 
@@ -660,7 +740,7 @@ export function EmeraldNoirInvitation() {
                     className="mt-8 w-full h-48 rounded-2xl overflow-hidden border border-[#C5A059]/20"
                   >
                     <iframe
-                      title="Venue Map"
+                      title="Nikah Venue Map"
                       width="100%"
                       height="100%"
                       frameBorder="0"
@@ -691,6 +771,93 @@ export function EmeraldNoirInvitation() {
                   </a>
                 </div>
               </motion.div>
+
+              {/* Secondary Venue Card: Valima Dinner */}
+              {data.useSecondaryMap && data.secondaryMapTitle && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="bg-[#0a1a14] p-10 rounded-[2.5rem] border border-[#C5A059]/10 relative overflow-hidden group shadow-2xl"
+                >
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[#C5A059]/5 rounded-bl-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-700" />
+                  <Heart className="text-[#C5A059] h-8 w-8 mb-6" />
+                  <h3 className="font-serif text-2xl text-white mb-6 uppercase tracking-wide">
+                    {data.secondaryMapTitle}
+                  </h3>
+                  <ul className="space-y-6">
+                    <li className="flex gap-4">
+                      <MapPin className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" />
+                      <span className="font-sans text-sm opacity-80 leading-relaxed">
+                        {data.secondaryVenueName && (
+                          <>
+                            {data.secondaryVenueName}, <br />
+                          </>
+                        )}
+                        {data.secondaryMapAddress}
+                      </span>
+                    </li>
+                    <li className="flex gap-4">
+                      <Clock className="h-5 w-5 text-[#C5A059] shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <span className="font-sans text-sm opacity-90 leading-relaxed font-medium block">
+                          {formatDateTimeVerbose(
+                            data.secondaryMapDate || data.eventDate,
+                            formatTimelineTime(data.secondaryMapTime, data.secondaryMapTimeText) ||
+                              data.secondaryMapTime ||
+                              data.eventTime,
+                          )}
+                        </span>
+                        {data.secondaryVenueNote && (
+                          <span className="font-sans text-xs text-[#C5A059] opacity-85 block">
+                            {data.secondaryVenueNote}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  </ul>
+
+                  {data.useGoogleMap && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.3 }}
+                      className="mt-8 w-full h-48 rounded-2xl overflow-hidden border border-[#C5A059]/20"
+                    >
+                      <iframe
+                        title="Valima Dinner Venue Map"
+                        width="100%"
+                        height="100%"
+                        frameBorder="0"
+                        scrolling="no"
+                        marginHeight={0}
+                        marginWidth={0}
+                        loading="lazy"
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                          `${data.secondaryVenueName || ''} ${data.secondaryMapAddress || ''}`.trim(),
+                        )}&t=&z=15&ie=UTF8&iwloc=B&output=embed`}
+                      />
+                    </motion.div>
+                  )}
+
+                  <div className="mt-8">
+                    <a
+                      href={
+                        data.secondaryMapLink ||
+                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          `${data.secondaryVenueName || ''} ${data.secondaryMapAddress || ''}`.trim(),
+                        )}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.2em] text-[#C5A059] hover:gap-4 transition-all"
+                    >
+                      {tUI('getDirections', 'Get Directions')} <span className="text-lg">→</span>
+                    </a>
+                  </div>
+                </motion.div>
+              )}
             </div>
           </section>
 
@@ -1168,30 +1335,21 @@ export function EmeraldNoirInvitation() {
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
                         viewport={{ once: true }}
-                        className="pt-16 flex flex-col items-center gap-6"
+                        className="pt-16 flex flex-col items-center gap-4"
                       >
                         <div className="h-px w-12 bg-[#C5A059]/20" />
-                        <div className="flex items-center gap-4 group cursor-pointer">
-                          <span className="font-sans text-[8px] tracking-[0.5em] uppercase text-[#f4e4bc] opacity-40 group-hover:opacity-100 transition-opacity">
-                            Crafted by
-                          </span>
-                          <div className="relative">
-                            <img
-                              src="/logo.png"
-                              alt="Graphikly"
-                              referrerPolicy="no-referrer"
-                              className="h-7 w-auto opacity-50 group-hover:opacity-100 transition-all duration-500 grayscale brightness-150 sepia-[50%] contrast-125"
-                            />
-                            <div className="absolute inset-0 bg-[#C5A059]/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                        </div>
                         <a
-                          href="https://www.graphikly.com"
+                          href="https://risingstar.gt.tc/"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-sans text-[9px] tracking-[0.6em] text-[#C5A059] uppercase hover:tracking-[0.8em] transition-all duration-700 opacity-60 hover:opacity-100"
+                          className="flex flex-col items-center gap-2 group"
                         >
-                          www.graphikly.com
+                          <span className="font-sans text-[10px] tracking-[0.45em] uppercase text-[#f4e4bc] opacity-60 group-hover:opacity-100 transition-opacity">
+                            &copy; {new Date().getFullYear()} Rising Star
+                          </span>
+                          <span className="font-sans text-[10px] tracking-[0.35em] text-[#C5A059] uppercase group-hover:tracking-[0.5em] transition-all duration-500 opacity-75 group-hover:opacity-100">
+                            risingstar.gt.tc
+                          </span>
                         </a>
                       </motion.div>
                     )}
