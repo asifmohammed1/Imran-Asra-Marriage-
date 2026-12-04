@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    background-color: #0a1a14;
+    color: #e5d5b5;
+  }
+}
+
+.font-script {
+  font-family: 'Alex Brush', cursive;
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-sans {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.non-english-lang,
+.non-english-lang * {
+  text-transform: none !important;
+}
+
+/* Inline subtle tactile paper textures (zero external dependencies) */
+.envelope-paper-texture {
+  background-image:
+    radial-gradient(rgba(138, 109, 59, 0.06) 1px, transparent 0),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(0, 0, 0, 0.04) 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+.linen-card-texture {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(138, 109, 59, 0.03) 0px,
+      rgba(138, 109, 59, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(138, 109, 59, 0.03) 0px,
+      rgba(138, 109, 59, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* Scratch Card Gold Sweep & Star Pop Animations */
+@keyframes sweep-shine {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  20% {
+    transform: translateX(150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(150%) skewX(-20deg);
+  }
+}
+
+.scratch-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: sweep-shine 4s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes popFade {
+  0% {
+    transform: translate(0, 0) scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.scratch-pop-fade {
+  animation-name: popFade;
+  animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes gold-shimmer {
+  to {
+    background-position: 200%;
+  }
+}
+
+.gold-foil {
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+  background: linear-gradient(
+      135deg,
+      #8a6d3b 0%,
+      #c5a059 25%,
+      #ffdf91 50%,
+      #c5a059 75%,
+      #8a6d3b 100%
+    )
+    0 0 / 200%;
+  -webkit-background-clip: text;
+  animation: 3s linear infinite gold-shimmer;
+}
